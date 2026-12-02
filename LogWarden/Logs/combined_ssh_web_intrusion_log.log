@@ -4,23 +4,7 @@
 # All IPs/domains are documentation/example values; no real user data is included.
 # Record types: Apache-style WEB, SSH auth, and OUTBOUND application requests.
 
-10.0.0.15 - - [20/Sep/2026:02:05:00 +0600] "OUTBOUND GET https://api.payment.example/v1/health HTTP/1.1" 200 0 "-" "APP-SERVER/1.0" reason="payment-provider-check"
-10.0.0.15 - - [20/Sep/2026:02:05:12 +0600] "OUTBOUND GET https://cdn.example.net/assets/app.js HTTP/1.1" 200 0 "-" "APP-SERVER/1.0" reason="cdn-fetch"
-10.0.0.15 - - [20/Sep/2026:02:05:24 +0600] "OUTBOUND GET https://api.email.example/v2/status HTTP/1.1" 200 0 "-" "APP-SERVER/1.0" reason="email-provider-check"
-10.0.0.15 - - [20/Sep/2026:02:05:36 +0600] "OUTBOUND GET https://luckybet.example/promo/register?ref=xyz HTTP/1.1" 200 0 "-" "APP-SERVER/1.0" reason="unexpected-server-side-request"
-10.0.0.15 - - [20/Sep/2026:02:05:48 +0600] "OUTBOUND GET https://casino-login.example/auth/session HTTP/1.1" 200 0 "-" "APP-SERVER/1.0" reason="unexpected-server-side-request"
-10.0.0.15 - - [20/Sep/2026:02:06:00 +0600] "OUTBOUND GET https://luckybet.example/api/bonus HTTP/1.1" 200 0 "-" "APP-SERVER/1.0" reason="unexpected-server-side-request"
-10.0.0.15 - - [20/Sep/2026:02:17:00 +0600] "OUTBOUND /redirect?u=0 https://luckybet.example302 HTTP/1.1" unexpected-server-side-request 0 "-" "APP-SERVER/1.0" reason="application"
-10.0.0.15 - - [20/Sep/2026:02:17:11 +0600] "OUTBOUND /redirect?u=1 https://luckybet.example302 HTTP/1.1" unexpected-server-side-request 0 "-" "APP-SERVER/1.0" reason="application"
-10.0.0.15 - - [20/Sep/2026:02:17:22 +0600] "OUTBOUND /redirect?u=2 https://luckybet.example302 HTTP/1.1" unexpected-server-side-request 0 "-" "APP-SERVER/1.0" reason="application"
-10.0.0.15 - - [20/Sep/2026:02:17:33 +0600] "OUTBOUND /redirect?u=3 https://luckybet.example302 HTTP/1.1" unexpected-server-side-request 0 "-" "APP-SERVER/1.0" reason="application"
-10.0.0.15 - - [20/Sep/2026:02:17:44 +0600] "OUTBOUND /redirect?u=4 https://luckybet.example302 HTTP/1.1" unexpected-server-side-request 0 "-" "APP-SERVER/1.0" reason="application"
-10.0.0.15 - - [20/Sep/2026:02:17:55 +0600] "OUTBOUND /redirect?u=5 https://luckybet.example302 HTTP/1.1" unexpected-server-side-request 0 "-" "APP-SERVER/1.0" reason="application"
-10.0.0.15 - - [20/Sep/2026:02:18:06 +0600] "OUTBOUND /redirect?u=6 https://luckybet.example302 HTTP/1.1" unexpected-server-side-request 0 "-" "APP-SERVER/1.0" reason="application"
-10.0.0.15 - - [20/Sep/2026:02:22:00 +0600] "OUTBOUND /upload?chunk=0 https://collector.example200 HTTP/1.1" large-unexpected-outbound-transfer 0 "-" "APP-SERVER/1.0" reason="application"
-10.0.0.15 - - [20/Sep/2026:02:22:13 +0600] "OUTBOUND /upload?chunk=1 https://collector.example200 HTTP/1.1" large-unexpected-outbound-transfer 0 "-" "APP-SERVER/1.0" reason="application"
-10.0.0.15 - - [20/Sep/2026:02:22:26 +0600] "OUTBOUND /upload?chunk=2 https://collector.example200 HTTP/1.1" large-unexpected-outbound-transfer 0 "-" "APP-SERVER/1.0" reason="application"
-10.0.0.15 - - [20/Sep/2026:02:22:39 +0600] "OUTBOUND /upload?chunk=3 https://collector.example200 HTTP/1.1" large-unexpected-outbound-transfer 0 "-" "APP-SERVER/1.0" reason="application"
+
 192.0.2.17 - - [14/Sep/2026:00:04:39 +0600] "GET /js/app.js?v=15 HTTP/1.1" 304 0 "https://www.xyz.test/login" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
 192.0.2.17 - - [14/Sep/2026:00:11:01 +0600] "GET /profile HTTP/1.1" 200 7340 "-" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
 192.0.2.17 - - [14/Sep/2026:00:11:33 +0600] "GET /css/site.css?v=11 HTTP/1.1" 304 0 "https://www.xyz.test/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"

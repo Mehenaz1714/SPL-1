@@ -418,3 +418,235 @@ vector<Alert> detectSuccessfulLoginAfterFailures(
 
     return alerts;
 }
+
+// Detect SSH username enumeration.
+vector<Alert> detectSSHUsernameEnumeration(
+    const vector<Event> &events,
+    int threshold,
+    long long windowSeconds,
+    long long suppressionSeconds)
+{
+    vector<Alert> alerts;
+
+    int totalEvents = (int)events.size();
+
+    vector<long long> eventTimes(totalEvents, 0);
+    vector<bool> validTime(totalEvents, false);
+
+    // Step 1: Convert SSH timestamps into seconds.
+    for (int i = 0; i < totalEvents; i++)
+    {
+        if (events[i].type != SSH)
+        {
+            continue;
+        }
+
+        TimestampParts parts;
+
+        if (parseTimestamp(events[i].timestamp, true, parts))
+        {
+            eventTimes[i] = timestampToSeconds(parts);
+            validTime[i] = true;
+        }
+    }
+
+    // Step 2: Find events that reach the distinct-username threshold.
+    vector<int> candidates;
+
+    for (int i = 0; i < totalEvents; i++)
+    {
+        if (!isFailedSSH(events[i]) ||
+            !validTime[i] ||
+            events[i].username.empty())
+        {
+            continue;
+        }
+
+        long long currentTime = eventTimes[i];
+
+        vector<string> distinctUsernames;
+
+        for (int j = 0; j < totalEvents; j++)
+        {
+            if (!isFailedSSH(events[j]) ||
+                !validTime[j] ||
+                events[j].username.empty())
+            {
+                continue;
+            }
+
+            if (!sameIP(events[i].sourceIP, events[j].sourceIP))
+            {
+                continue;
+            }
+
+            long long otherTime = eventTimes[j];
+
+            if (otherTime > currentTime ||
+                currentTime - otherTime > windowSeconds)
+            {
+                continue;
+            }
+
+            // Check manually whether this username was already counted.
+            bool alreadyExists = false;
+
+            for (int u = 0; u < (int)distinctUsernames.size(); u++)
+            {
+                if (distinctUsernames[u] == events[j].username)
+                {
+                    alreadyExists = true;
+                    break;
+                }
+            }
+
+            if (!alreadyExists)
+            {
+                distinctUsernames.push_back(events[j].username);
+            }
+        }
+
+        if ((int)distinctUsernames.size() >= threshold)
+        {
+            candidates.push_back(i);
+        }
+    }
+
+    // Step 3: Sort candidates by timestamp using selection sort.
+    for (int i = 0; i < (int)candidates.size() - 1; i++)
+    {
+        int earliest = i;
+
+        for (int j = i + 1; j < (int)candidates.size(); j++)
+        {
+            if (eventTimes[candidates[j]] <
+                eventTimes[candidates[earliest]])
+            {
+                earliest = j;
+            }
+        }
+
+        if (earliest != i)
+        {
+            int temp = candidates[i];
+            candidates[i] = candidates[earliest];
+            candidates[earliest] = temp;
+        }
+    }
+
+    // Step 4: Generate alerts and suppress duplicates.
+    vector<long long> alertTimes;
+
+    for (int c = 0; c < (int)candidates.size(); c++)
+    {
+        int anchorIndex = candidates[c];
+        long long currentTime = eventTimes[anchorIndex];
+
+        bool duplicate = false;
+
+        for (int a = 0; a < (int)alerts.size(); a++)
+        {
+            if (sameIP(
+                    alerts[a].sourceIP,
+                    events[anchorIndex].sourceIP))
+            {
+                if (absoluteDifference(currentTime, alertTimes[a]) <= suppressionSeconds)
+                {
+                    duplicate = true;
+                    break;
+                }
+            }
+        }
+
+        if (duplicate)
+        {
+            continue;
+        }
+
+        Alert alert;
+
+        alert.ruleID = "R3";
+        alert.ruleName = "SSH Username Enumeration";
+        alert.severity = "HIGH";
+        alert.sourceIP = events[anchorIndex].sourceIP;
+
+        alert.firstEventTime = events[anchorIndex].timestamp;
+        alert.lastEventTime = events[anchorIndex].timestamp;
+
+        alert.reason =
+            "Multiple distinct usernames were used in failed SSH "
+            "login attempts from the same IP within the configured "
+            "time window.";
+
+        alert.eventCount = 0;
+
+        long long earliestTime = currentTime;
+        long long latestTime = currentTime;
+
+        vector<string> distinctUsernames;
+
+        // Step 5: Collect evidence and distinct usernames.
+        for (int j = 0; j < totalEvents; j++)
+        {
+            if (!isFailedSSH(events[j]) ||
+                !validTime[j] ||
+                events[j].username.empty())
+            {
+                continue;
+            }
+
+            if (!sameIP(
+                    events[j].sourceIP,
+                    events[anchorIndex].sourceIP))
+            {
+                continue;
+            }
+
+            long long eventTime = eventTimes[j];
+
+            if (eventTime > currentTime ||
+                currentTime - eventTime > windowSeconds)
+            {
+                continue;
+            }
+
+            alert.evidence.push_back(events[j].rawLog);
+
+            if (eventTime < earliestTime)
+            {
+                earliestTime = eventTime;
+                alert.firstEventTime = events[j].timestamp;
+            }
+
+            if (eventTime > latestTime)
+            {
+                latestTime = eventTime;
+                alert.lastEventTime = events[j].timestamp;
+            }
+
+            // Count each username only once.
+            bool alreadyExists = false;
+
+            for (int u = 0; u < (int)distinctUsernames.size(); u++)
+            {
+                if (distinctUsernames[u] == events[j].username)
+                {
+                    alreadyExists = true;
+                    break;
+                }
+            }
+
+            if (!alreadyExists)
+            {
+                distinctUsernames.push_back(events[j].username);
+            }
+        }
+
+        alert.eventCount = (int)distinctUsernames.size();
+
+        alerts.push_back(alert);
+        alertTimes.push_back(currentTime);
+    }
+
+    return alerts;
+}

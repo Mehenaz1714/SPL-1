@@ -35,4 +35,9 @@ vector<Alert> detectSuccessfulLoginAfterFailures(
     long long windowSeconds = 300,
     long long suppressionSeconds = 300);
 
+vector<Alert> detectSSHUsernameEnumeration(
+    const vector<Event> &events,
+    int threshold = 5,
+    long long windowSeconds = 300,
+    long long suppressionSeconds = 300);
 #endif
