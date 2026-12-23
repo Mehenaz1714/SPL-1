@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <vector>
 #include "detection.h"
@@ -19,64 +20,78 @@ Event makeSSHEvent(
 
     if (result == AUTH_FAILED)
     {
-        event.rawLog = timestamp + " Failed password for root from " + ip;
+        event.rawLog =
+            timestamp + " Failed password for root from " + ip;
     }
     else
     {
-        event.rawLog = timestamp + " Accepted password for root from " + ip;
+        event.rawLog =
+            timestamp + " Accepted password for root from " + ip;
     }
 
     return event;
 }
 
-void printAlerts(const vector<Alert> &alerts)
+void runTest(
+    const string &testName,
+    const vector<Event> &events,
+    int expectedAlerts)
 {
-    cout << "Alerts generated: " << alerts.size() << endl;
+    cout << "\n========== " << testName << " ==========\n";
 
-    for (int i = 0; i < (int)alerts.size(); i++)
+    vector<Alert> alerts = detectSuccessfulLoginAfterFailures(events);
+
+    cout << "Input events: " << events.size() << endl;
+    cout << "Expected alerts: " << expectedAlerts << endl;
+    cout << "Actual alerts: " << alerts.size() << endl;
+
+    if ((int)alerts.size() == expectedAlerts)
     {
-        cout << "\nAlert " << i + 1 << endl;
-        cout << "Rule ID: " << alerts[i].ruleID << endl;
-        cout << "Rule Name: " << alerts[i].ruleName << endl;
-        cout << "Severity: " << alerts[i].severity << endl;
-        cout << "Source IP: " << alerts[i].sourceIP << endl;
-        cout << "Failed login count: " << alerts[i].eventCount << endl;
-        cout << "First event: " << alerts[i].firstEventTime << endl;
-        cout << "Successful login: " << alerts[i].lastEventTime << endl;
-        cout << "Evidence count: " << alerts[i].evidence.size() << endl;
+        cout << "TEST PASSED\n";
+    }
+    else
+    {
+        cout << "TEST FAILED\n";
     }
 }
 
 int main()
 {
-    vector<Event> events;
+    // TEST 1: Same IP, five failures followed by success.
+    vector<Event> test1;
 
-    // Five failed logins from the same IP.
-    events.push_back(makeSSHEvent(
-        "192.0.2.10", "Sep 19 01:00:00", AUTH_FAILED));
+    test1.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:00:00", AUTH_FAILED));
+    test1.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:00:20", AUTH_FAILED));
+    test1.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:00:40", AUTH_FAILED));
+    test1.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:01:00", AUTH_FAILED));
+    test1.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:01:20", AUTH_FAILED));
+    test1.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:01:40", AUTH_SUCCESS));
 
-    events.push_back(makeSSHEvent(
-        "192.0.2.10", "Sep 19 01:00:20", AUTH_FAILED));
+    runTest("TEST 1: Same IP", test1, 1);
 
-    events.push_back(makeSSHEvent(
-        "192.0.2.10", "Sep 19 01:00:40", AUTH_FAILED));
+    // TEST 2: Failures and success come from different IPs.
+    vector<Event> test2;
 
-    events.push_back(makeSSHEvent(
-        "192.0.2.10", "Sep 19 01:01:00", AUTH_FAILED));
+    test2.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:00:00", AUTH_FAILED));
+    test2.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:00:20", AUTH_FAILED));
+    test2.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:00:40", AUTH_FAILED));
+    test2.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:01:00", AUTH_FAILED));
+    test2.push_back(makeSSHEvent("192.0.2.10", "Sep 19 01:01:20", AUTH_FAILED));
+    test2.push_back(makeSSHEvent("192.0.2.20", "Sep 19 01:01:40", AUTH_SUCCESS));
 
-    events.push_back(makeSSHEvent(
-        "192.0.2.10", "Sep 19 01:01:20", AUTH_FAILED));
+    runTest("TEST 2: Different IPs", test2, 0);
 
-    // A successful login from the same IP.
-    events.push_back(makeSSHEvent(
-        "192.0.2.10", "Sep 19 01:01:40", AUTH_SUCCESS));
+    // TEST 3: Only one failure is inside the five-minute window.
+    vector<Event> test3;
 
-    cout << "Total test events: " << events.size() << endl;
+    test3.push_back(makeSSHEvent("192.0.2.30", "Sep 19 00:50:00", AUTH_FAILED));
+    test3.push_back(makeSSHEvent("192.0.2.30", "Sep 19 00:51:00", AUTH_FAILED));
+    test3.push_back(makeSSHEvent("192.0.2.30", "Sep 19 00:52:00", AUTH_FAILED));
+    test3.push_back(makeSSHEvent("192.0.2.30", "Sep 19 00:53:00", AUTH_FAILED));
+    test3.push_back(makeSSHEvent("192.0.2.30", "Sep 19 00:59:00", AUTH_FAILED));
+    test3.push_back(makeSSHEvent("192.0.2.30", "Sep 19 01:00:00", AUTH_SUCCESS));
 
-    vector<Alert> alerts =
-        detectSuccessfulLoginAfterFailures(events);
-
-    printAlerts(alerts);
+    runTest("TEST 3: Outside time window", test3, 0);
 
     return 0;
 }

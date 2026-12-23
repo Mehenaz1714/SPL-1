@@ -24,17 +24,43 @@ struct Alert
 };
 
 vector<Alert> detectSSHBruteForce(
-    const vector<Event>& events,
+    const vector<Event> &events,
     int threshold = 5,
     long long windowSeconds = 300,
-    long long suppressionSeconds = 300
-);
+    long long suppressionSeconds = 300);
 
 vector<Alert> detectSuccessfulLoginAfterFailures(
-    const vector<Event>& events,
+    const vector<Event> &events,
     int threshold = 5,
     long long windowSeconds = 300,
-    long long suppressionSeconds = 300
-);
+    long long suppressionSeconds = 300);
+
+vector<Alert> detectSSHUsernameEnumeration(
+    const vector<Event> &events,
+    int threshold = 5,
+    long long windowSeconds = 300,
+    long long suppressionSeconds = 300);
+
+vector<Alert> detectWebResourceProbing(
+    const vector<Event> &events,
+    int threshold = 10,
+    long long windowSeconds = 300,
+    long long suppressionSeconds = 300);
+
+vector<Alert> detectRepeatedHTTPErrors(
+    const vector<Event> &events,
+    int threshold = 10,
+    long long windowSeconds = 300,
+    long long suppressionSeconds = 300);
+
+vector<Alert> detectSuspiciousOutboundActivity(
+    const vector<Event> &events,
+    long long largeTransferBytes = 500000,
+    long long suppressionSeconds = 300);
+
+vector<Alert> detectCrossLogCorrelation(
+    const vector<Event> &events,
+    long long windowSeconds = 300,
+    long long suppressionSeconds = 300);
 
 #endif

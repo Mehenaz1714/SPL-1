@@ -1,0 +1,258 @@
+
+Parsing: Logs/LBIDS_combined_access_ssh_outbound.log
+
+
+========== PARSING SUMMARY ==========
+Total files provided: 1
+Files opened successfully: 1
+Total lines read: 65038
+Successfully parsed: 65031
+Events stored for detection: 65031
+SSH events: 49
+Web events: 64968
+Outbound events: 14
+Unrecognized lines: 0
+
+
+========== RUNNING DETECTION RULES ==========
+Running R1...
+R1 completed. Alerts: 3
+Running R2...
+R2 completed. Alerts: 2
+Running R3...
+R3 completed. Alerts: 0
+Running R4...
+
+========== R4 Diagnostic ==========
+Total Web events: 64968
+Events with empty source IP: 0
+Events with empty target: 0
+Events with invalid timestamps: 0
+Valid Web records: 64968
+Threshold: 10
+Window (seconds): 300
+Suppression (seconds): 300
+IP: 103.181.104.74 | Web records: 10955 | Maximum distinct paths in window: 5
+IP: 103.87.215.65 | Web records: 10960 | Maximum distinct paths in window: 5
+IP: 192.0.2.17 | Web records: 10940 | Maximum distinct paths in window: 5
+IP: 192.0.2.200 | Web records: 3 | Maximum distinct paths in window: 3
+IP: 198.51.100.200 | Web records: 7 | Maximum distinct paths in window: 7
+IP: 198.51.100.201 | Web records: 19 | Maximum distinct paths in window: 3
+IP: 198.51.100.222 | Web records: 6 | Maximum distinct paths in window: 6
+IP: 198.51.100.31 | Web records: 11105 | Maximum distinct paths in window: 5
+IP: 198.51.100.42 | Web records: 10245 | Maximum distinct paths in window: 5
+IP: 203.0.113.10 | Web records: 10725 | Maximum distinct paths in window: 5
+IP: 203.0.113.200 | Web records: 3 | Maximum distinct paths in window: 3
+Total candidates generated: 0
+Candidates suppressed: 0
+Final R4 alerts: 0
+===================================
+R4 completed. Alerts: 0
+Running R5...
+R5 completed. Alerts: 1
+Running R6...
+R6 completed. Alerts: 1
+Running R7...
+
+========== R4 Diagnostic ==========
+Total Web events: 64968
+Events with empty source IP: 0
+Events with empty target: 0
+Events with invalid timestamps: 0
+Valid Web records: 64968
+Threshold: 10
+Window (seconds): 300
+Suppression (seconds): 300
+IP: 103.181.104.74 | Web records: 10955 | Maximum distinct paths in window: 5
+IP: 103.87.215.65 | Web records: 10960 | Maximum distinct paths in window: 5
+IP: 192.0.2.17 | Web records: 10940 | Maximum distinct paths in window: 5
+IP: 192.0.2.200 | Web records: 3 | Maximum distinct paths in window: 3
+IP: 198.51.100.200 | Web records: 7 | Maximum distinct paths in window: 7
+IP: 198.51.100.201 | Web records: 19 | Maximum distinct paths in window: 3
+IP: 198.51.100.222 | Web records: 6 | Maximum distinct paths in window: 6
+IP: 198.51.100.31 | Web records: 11105 | Maximum distinct paths in window: 5
+IP: 198.51.100.42 | Web records: 10245 | Maximum distinct paths in window: 5
+IP: 203.0.113.10 | Web records: 10725 | Maximum distinct paths in window: 5
+IP: 203.0.113.200 | Web records: 3 | Maximum distinct paths in window: 3
+Total candidates generated: 0
+Candidates suppressed: 0
+Final R4 alerts: 0
+===================================
+[R7 DEBUG] Pair rejected by category | Rule 1: R1 (category 1) | Rule 2: R2 (category 1) | IP: 198.51.100.200
+[R7 DEBUG] Pair rejected by category | Rule 1: R1 (category 1) | Rule 2: R2 (category 1) | IP: 192.0.2.222
+
+========== R7 Diagnostic ==========
+R1 alerts: 3
+R2 alerts: 2
+R3 alerts: 0
+R4 alerts: 0
+R5 alerts: 1
+R6 alerts: 1
+Total R1-R6 alerts: 7
+Valid timestamp alerts: 7
+Invalid timestamp alerts: 0
+Same-IP pairs: 2
+Different-category pairs: 0
+Pairs within correlation window: 0
+Pairs suppressed: 0
+Final R7 alerts: 0
+===================================
+R7 completed. Alerts: 0
+
+========== R1 - SSH Brute Force ==========
+Alerts generated: 3
+
+----- Alert 1 -----
+Rule ID: R1
+Rule Name: SSH Brute-Force
+Severity: HIGH
+Source IP: 198.51.100.200
+First Event Time: Sep 19 01:44:00
+Last Event Time: Sep 19 01:44:20
+Event Count: 5
+Reason: Repeated failed SSH login attempts from the same IP within the configured time window.
+Evidence (5 items):
+  1. Sep 19 01:44:00 webserver sshd[27796]: Failed password for root from 198.51.100.200 port 47022 ssh2
+  2. Sep 19 01:44:05 webserver sshd[70863]: Failed password for root from 198.51.100.200 port 40694 ssh2
+  3. Sep 19 01:44:10 webserver sshd[33937]: Failed password for root from 198.51.100.200 port 33102 ssh2
+  4. Sep 19 01:44:15 webserver sshd[30693]: Failed password for root from 198.51.100.200 port 34867 ssh2
+  5. Sep 19 01:44:20 webserver sshd[43288]: Failed password for root from 198.51.100.200 port 62371 ssh2
+
+----- Alert 2 -----
+Rule ID: R1
+Rule Name: SSH Brute-Force
+Severity: HIGH
+Source IP: 192.0.2.222
+First Event Time: Sep 19 04:15:00
+Last Event Time: Sep 19 04:15:12
+Event Count: 3
+Reason: Repeated failed SSH login attempts from the same IP within the configured time window.
+Evidence (3 items):
+  1. Sep 19 04:15:00 webserver sshd[31281]: Failed password for deploy from 192.0.2.222 port 36045 ssh2
+  2. Sep 19 04:15:06 webserver sshd[8287]: Failed password for deploy from 192.0.2.222 port 59328 ssh2
+  3. Sep 19 04:15:12 webserver sshd[78142]: Failed password for deploy from 192.0.2.222 port 50388 ssh2
+
+----- Alert 3 -----
+Rule ID: R1
+Rule Name: SSH Brute-Force
+Severity: HIGH
+Source IP: 203.0.113.200
+First Event Time: Sep 20 08:30:00
+Last Event Time: Sep 20 08:32:00
+Event Count: 3
+Reason: Repeated failed SSH login attempts from the same IP within the configured time window.
+Evidence (3 items):
+  1. Sep 20 08:30:00 webserver sshd[47449]: Invalid user backup from 203.0.113.200 port 54444
+  2. Sep 20 08:31:00 webserver sshd[57462]: Invalid user backup from 203.0.113.200 port 34577
+  3. Sep 20 08:32:00 webserver sshd[24792]: Invalid user backup from 203.0.113.200 port 55560
+
+========== R2 - Successful Login After Failures ==========
+Alerts generated: 2
+
+----- Alert 1 -----
+Rule ID: R2
+Rule Name: Successful Login After Repeated Failures
+Severity: CRITICAL
+Source IP: 198.51.100.200
+First Event Time: Sep 19 01:44:00
+Last Event Time: Sep 19 01:45:05
+Event Count: 13
+Reason: A successful SSH login occurred after repeated failed login attempts from the same IP within the configured time window.
+Evidence (13 items):
+  1. Sep 19 01:44:25 webserver sshd[33809]: Failed password for root from 198.51.100.200 port 32262 ssh2
+  2. Sep 19 01:44:30 webserver sshd[1474]: Failed password for root from 198.51.100.200 port 22099 ssh2
+  3. Sep 19 01:44:35 webserver sshd[24280]: Failed password for root from 198.51.100.200 port 29023 ssh2
+  4. Sep 19 01:44:40 webserver sshd[59346]: Failed password for root from 198.51.100.200 port 24109 ssh2
+  5. Sep 19 01:44:45 webserver sshd[1217]: Failed password for root from 198.51.100.200 port 51384 ssh2
+  6. Sep 19 01:44:50 webserver sshd[32793]: Failed password for root from 198.51.100.200 port 30257 ssh2
+  7. Sep 19 01:44:55 webserver sshd[83766]: Failed password for root from 198.51.100.200 port 30740 ssh2
+  8. Sep 19 01:44:00 webserver sshd[27796]: Failed password for root from 198.51.100.200 port 47022 ssh2
+  9. Sep 19 01:44:05 webserver sshd[70863]: Failed password for root from 198.51.100.200 port 40694 ssh2
+  10. Sep 19 01:44:10 webserver sshd[33937]: Failed password for root from 198.51.100.200 port 33102 ssh2
+  11. Sep 19 01:44:15 webserver sshd[30693]: Failed password for root from 198.51.100.200 port 34867 ssh2
+  12. Sep 19 01:44:20 webserver sshd[43288]: Failed password for root from 198.51.100.200 port 62371 ssh2
+  13. Sep 19 01:45:05 webserver sshd[2541]: Accepted password for root from 198.51.100.200 port 30692 ssh2
+
+----- Alert 2 -----
+Rule ID: R2
+Rule Name: Successful Login After Repeated Failures
+Severity: CRITICAL
+Source IP: 192.0.2.222
+First Event Time: Sep 19 04:15:00
+Last Event Time: Sep 19 04:15:50
+Event Count: 8
+Reason: A successful SSH login occurred after repeated failed login attempts from the same IP within the configured time window.
+Evidence (8 items):
+  1. Sep 19 04:15:00 webserver sshd[31281]: Failed password for deploy from 192.0.2.222 port 36045 ssh2
+  2. Sep 19 04:15:06 webserver sshd[8287]: Failed password for deploy from 192.0.2.222 port 59328 ssh2
+  3. Sep 19 04:15:12 webserver sshd[78142]: Failed password for deploy from 192.0.2.222 port 50388 ssh2
+  4. Sep 19 04:15:18 webserver sshd[80675]: Failed password for deploy from 192.0.2.222 port 46955 ssh2
+  5. Sep 19 04:15:24 webserver sshd[23176]: Failed password for deploy from 192.0.2.222 port 22866 ssh2
+  6. Sep 19 04:15:30 webserver sshd[1417]: Failed password for deploy from 192.0.2.222 port 45652 ssh2
+  7. Sep 19 04:15:36 webserver sshd[80710]: Failed password for deploy from 192.0.2.222 port 26643 ssh2
+  8. Sep 19 04:15:50 webserver sshd[1671]: Accepted password for deploy from 192.0.2.222 port 57773 ssh2
+
+========== R3 - SSH Username Enumeration ==========
+Alerts generated: 0
+No alerts detected.
+
+========== R4 - Web Resource Probing ==========
+Alerts generated: 0
+No alerts detected.
+
+========== R5 - Repeated HTTP Errors ==========
+Alerts generated: 1
+
+----- Alert 1 -----
+Rule ID: R5
+Rule Name: Repeated HTTP Errors
+Severity: HIGH
+Source IP: 198.51.100.201
+First Event Time: 18/Sep/2026:03:20:00 +0600
+Last Event Time: 18/Sep/2026:03:20:45 +0600
+Event Count: 10
+Reason: The same IP generated multiple HTTP error responses within the configured time window.
+Evidence (10 items):
+  1. 198.51.100.201 - - [18/Sep/2026:03:20:00 +0600] "POST /login HTTP/1.1" 401 812 "https://www.xyz.com/login" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36"
+  2. 198.51.100.201 - - [18/Sep/2026:03:20:05 +0600] "POST /login HTTP/1.1" 401 812 "https://www.xyz.com/login" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36"
+  3. 198.51.100.201 - - [18/Sep/2026:03:20:10 +0600] "POST /login HTTP/1.1" 401 812 "https://www.xyz.com/login" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36"
+  4. 198.51.100.201 - - [18/Sep/2026:03:20:15 +0600] "POST /login HTTP/1.1" 401 812 "https://www.xyz.com/login" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36"
+  5. 198.51.100.201 - - [18/Sep/2026:03:20:20 +0600] "POST /login HTTP/1.1" 401 812 "https://www.xyz.com/login" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36"
+  6. 198.51.100.201 - - [18/Sep/2026:03:20:25 +0600] "POST /login HTTP/1.1" 401 812 "https://www.xyz.com/login" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36"
+  7. 198.51.100.201 - - [18/Sep/2026:03:20:30 +0600] "POST /login HTTP/1.1" 401 812 "https://www.xyz.com/login" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36"
+  8. 198.51.100.201 - - [18/Sep/2026:03:20:35 +0600] "POST /login HTTP/1.1" 401 812 "https://www.xyz.com/login" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36"
+  9. 198.51.100.201 - - [18/Sep/2026:03:20:40 +0600] "POST /login HTTP/1.1" 401 812 "https://www.xyz.com/login" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36"
+  10. 198.51.100.201 - - [18/Sep/2026:03:20:45 +0600] "POST /login HTTP/1.1" 401 812 "https://www.xyz.com/login" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36"
+
+========== R6 - Suspicious Outbound Activity ==========
+Alerts generated: 1
+
+----- Alert 1 -----
+Rule ID: R6
+Rule Name: Suspicious Outbound Activity
+Severity: HIGH
+Source IP: 10.0.0.15
+First Event Time: 20/Sep/2026:02:05:36 +0600
+Last Event Time: 20/Sep/2026:02:05:36 +0600
+Event Count: 1
+Reason: Outbound destination matches a configured suspicious keyword.
+Evidence (1 items):
+  1. 20/Sep/2026:02:05:36 +0600 10.0.0.15 GET https://luckybet.example/promo/register?ref=xyz 200 2181 "-" "LBIDS-AppProxy/1.0"
+
+========== R7 - Cross-Log Correlation ==========
+Alerts generated: 0
+No alerts detected.
+
+
+========== DETECTION SUMMARY ==========
+R1 alerts: 3
+R2 alerts: 2
+R3 alerts: 0
+R4 alerts: 0
+R5 alerts: 1
+R6 alerts: 1
+R7 correlation alerts: 0
+Total R1-R6 alerts: 7
+Total alerts including R7: 7
+
+LogWarden analysis completed.

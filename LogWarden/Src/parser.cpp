@@ -119,7 +119,7 @@ bool parseLogLine(const string &line, Event &event)
     }
 
     // =====================================
-    // 2. WEB LOG (Apache combined format)
+    // 2. WEB / APACHE-STYLE OUTBOUND LOG
     // =====================================
     size_t bracketStart = line.find('[');
     size_t bracketEnd = line.find(']');
@@ -134,13 +134,8 @@ bool parseLogLine(const string &line, Event &event)
         istringstream input(line);
         string dash1, dash2;
 
-        event.type = WEB;
-
         if (!(input >> event.sourceIP))
-        {
-            event.type = UNKNOWN;
             return false;
-        }
 
         event.timestamp = line.substr(
             bracketStart + 1,
@@ -149,24 +144,39 @@ bool parseLogLine(const string &line, Event &event)
         size_t quoteEnd = line.find('"', quoteStart + 1);
 
         if (quoteEnd == string::npos)
-        {
-            event.type = UNKNOWN;
             return false;
-        }
 
         string request = line.substr(
             quoteStart + 1,
             quoteEnd - quoteStart - 1);
 
         istringstream requestInput(request);
-        string protocol;
 
-        if (!(requestInput >> event.method >> event.target >> protocol))
+        string firstToken, secondToken, thirdToken;
+
+        if (!(requestInput >> firstToken >> secondToken >> thirdToken))
         {
             event.type = UNKNOWN;
             return false;
         }
 
+        // Check whether this is an Outbound request
+        if (firstToken == "OUTBOUND")
+        {
+            event.type = OUTBOUND;
+
+            event.method = secondToken;
+            event.target = thirdToken;
+        }
+        else
+        {
+            event.type = WEB;
+
+            event.method = firstToken;
+            event.target = secondToken;
+        }
+
+        // Extract HTTP status and response size
         istringstream remaining(line.substr(quoteEnd + 1));
 
         string sizeText;
@@ -192,7 +202,7 @@ bool parseLogLine(const string &line, Event &event)
     }
 
     // =====================================
-    // 3. OUTBOUND LOG
+    // 3. OTHER OUTBOUND LOG FORMAT
     // =====================================
     {
         istringstream input(line);
@@ -231,7 +241,9 @@ bool parseLogLine(const string &line, Event &event)
         }
     }
 
-    // Unrecognized format
+    // =====================================
+    // 4. UNRECOGNIZED FORMAT
+    // =====================================
     event.type = UNKNOWN;
     return false;
 }

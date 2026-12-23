@@ -1,0 +1,202 @@
+
+Parsing: Logs/R7_Test.log
+
+
+========== PARSING SUMMARY ==========
+Total files provided: 1
+Files opened successfully: 1
+Total lines read: 17
+Successfully parsed: 16
+Events stored for detection: 16
+SSH events: 6
+Web events: 10
+Outbound events: 0
+Unrecognized lines: 1
+
+
+========== RUNNING DETECTION RULES ==========
+Running R1...
+R1 completed. Alerts: 1
+Running R2...
+R2 completed. Alerts: 0
+Running R3...
+R3 completed. Alerts: 0
+Running R4...
+
+========== R4 Diagnostic ==========
+Total Web events: 10
+Events with empty source IP: 0
+Events with empty target: 0
+Events with invalid timestamps: 0
+Valid Web records: 10
+Threshold: 10
+Window (seconds): 300
+Suppression (seconds): 300
+IP: 203.0.113.77 | Web records: 10 | Maximum distinct paths in window: 10
+Total candidates generated: 1
+Candidates suppressed: 0
+Final R4 alerts: 1
+===================================
+R4 completed. Alerts: 1
+Running R5...
+R5 completed. Alerts: 1
+Running R6...
+R6 completed. Alerts: 0
+Running R7...
+
+========== R4 Diagnostic ==========
+Total Web events: 10
+Events with empty source IP: 0
+Events with empty target: 0
+Events with invalid timestamps: 0
+Valid Web records: 10
+Threshold: 10
+Window (seconds): 300
+Suppression (seconds): 300
+IP: 203.0.113.77 | Web records: 10 | Maximum distinct paths in window: 10
+Total candidates generated: 1
+Candidates suppressed: 0
+Final R4 alerts: 1
+===================================
+[R7 DEBUG] Correlation created | IP: 203.0.113.77 | Rule 1: R1 | Rule 2: R4 | Gap: 20 seconds
+[R7 DEBUG] Pair rejected by category | Rule 1: R4 (category 2) | Rule 2: R5 (category 2) | IP: 203.0.113.77
+
+========== R7 Diagnostic ==========
+R1 alerts: 1
+R2 alerts: 0
+R3 alerts: 0
+R4 alerts: 1
+R5 alerts: 1
+R6 alerts: 0
+Total R1-R6 alerts: 3
+Valid timestamp alerts: 3
+Invalid timestamp alerts: 0
+Same-IP pairs: 3
+Different-category pairs: 2
+Pairs within correlation window: 2
+Pairs suppressed: 1
+Final R7 alerts: 1
+===================================
+R7 completed. Alerts: 1
+
+========== R1 - SSH Brute Force ==========
+Alerts generated: 1
+
+----- Alert 1 -----
+Rule ID: R1
+Rule Name: SSH Brute-Force
+Severity: HIGH
+Source IP: 203.0.113.77
+First Event Time: Sep 21 10:00:00
+Last Event Time: Sep 21 10:00:40
+Event Count: 5
+Reason: Repeated failed SSH login attempts from the same IP within the configured time window.
+Evidence (5 items):
+  1. Sep 21 10:00:00 webserver sshd[1001]: Failed password for root from 203.0.113.77 port 22001 ssh2
+  2. Sep 21 10:00:10 webserver sshd[1002]: Failed password for root from 203.0.113.77 port 22002 ssh2
+  3. Sep 21 10:00:20 webserver sshd[1003]: Failed password for root from 203.0.113.77 port 22003 ssh2
+  4. Sep 21 10:00:30 webserver sshd[1004]: Failed password for root from 203.0.113.77 port 22004 ssh2
+  5. Sep 21 10:00:40 webserver sshd[1005]: Failed password for root from 203.0.113.77 port 22005 ssh2
+
+========== R2 - Successful Login After Failures ==========
+Alerts generated: 0
+No alerts detected.
+
+========== R3 - SSH Username Enumeration ==========
+Alerts generated: 0
+No alerts detected.
+
+========== R4 - Web Resource Probing ==========
+Alerts generated: 1
+
+----- Alert 1 -----
+Rule ID: R4
+Rule Name: Web Resource Probing
+Severity: HIGH
+Source IP: 203.0.113.77
+First Event Time: 21/Sep/2026:10:01:00 +0600
+Last Event Time: 21/Sep/2026:10:02:30 +0600
+Event Count: 10
+Reason: The same IP requested multiple distinct web resources within the configured time window.
+Evidence (10 items):
+  1. 203.0.113.77 - - [21/Sep/2026:10:01:00 +0600] "GET /admin HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  2. 203.0.113.77 - - [21/Sep/2026:10:01:10 +0600] "GET /backup HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  3. 203.0.113.77 - - [21/Sep/2026:10:01:20 +0600] "GET /.env HTTP/1.1" 403 120 "-" "Mozilla/5.0"
+  4. 203.0.113.77 - - [21/Sep/2026:10:01:30 +0600] "GET /config.php HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  5. 203.0.113.77 - - [21/Sep/2026:10:01:40 +0600] "GET /database.sql HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  6. 203.0.113.77 - - [21/Sep/2026:10:01:50 +0600] "GET /wp-admin HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  7. 203.0.113.77 - - [21/Sep/2026:10:02:00 +0600] "GET /phpmyadmin HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  8. 203.0.113.77 - - [21/Sep/2026:10:02:10 +0600] "GET /server-status HTTP/1.1" 403 120 "-" "Mozilla/5.0"
+  9. 203.0.113.77 - - [21/Sep/2026:10:02:20 +0600] "GET /private HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  10. 203.0.113.77 - - [21/Sep/2026:10:02:30 +0600] "GET /test.php HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+
+========== R5 - Repeated HTTP Errors ==========
+Alerts generated: 1
+
+----- Alert 1 -----
+Rule ID: R5
+Rule Name: Repeated HTTP Errors
+Severity: HIGH
+Source IP: 203.0.113.77
+First Event Time: 21/Sep/2026:10:01:00 +0600
+Last Event Time: 21/Sep/2026:10:02:30 +0600
+Event Count: 10
+Reason: The same IP generated multiple HTTP error responses within the configured time window.
+Evidence (10 items):
+  1. 203.0.113.77 - - [21/Sep/2026:10:01:00 +0600] "GET /admin HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  2. 203.0.113.77 - - [21/Sep/2026:10:01:10 +0600] "GET /backup HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  3. 203.0.113.77 - - [21/Sep/2026:10:01:20 +0600] "GET /.env HTTP/1.1" 403 120 "-" "Mozilla/5.0"
+  4. 203.0.113.77 - - [21/Sep/2026:10:01:30 +0600] "GET /config.php HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  5. 203.0.113.77 - - [21/Sep/2026:10:01:40 +0600] "GET /database.sql HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  6. 203.0.113.77 - - [21/Sep/2026:10:01:50 +0600] "GET /wp-admin HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  7. 203.0.113.77 - - [21/Sep/2026:10:02:00 +0600] "GET /phpmyadmin HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  8. 203.0.113.77 - - [21/Sep/2026:10:02:10 +0600] "GET /server-status HTTP/1.1" 403 120 "-" "Mozilla/5.0"
+  9. 203.0.113.77 - - [21/Sep/2026:10:02:20 +0600] "GET /private HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  10. 203.0.113.77 - - [21/Sep/2026:10:02:30 +0600] "GET /test.php HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+
+========== R6 - Suspicious Outbound Activity ==========
+Alerts generated: 0
+No alerts detected.
+
+========== R7 - Cross-Log Correlation ==========
+Alerts generated: 1
+
+----- Alert 1 -----
+Rule ID: R7
+Rule Name: Cross-Log Correlation
+Severity: CRITICAL
+Source IP: 203.0.113.77
+First Event Time: Sep 21 10:00:00
+Last Event Time: 21/Sep/2026:10:02:30 +0600
+Event Count: 15
+Reason: Suspicious activities were detected by different log-based detection rules for the same source IP within the configured correlation window.
+Evidence (15 items):
+  1. Sep 21 10:00:00 webserver sshd[1001]: Failed password for root from 203.0.113.77 port 22001 ssh2
+  2. Sep 21 10:00:10 webserver sshd[1002]: Failed password for root from 203.0.113.77 port 22002 ssh2
+  3. Sep 21 10:00:20 webserver sshd[1003]: Failed password for root from 203.0.113.77 port 22003 ssh2
+  4. Sep 21 10:00:30 webserver sshd[1004]: Failed password for root from 203.0.113.77 port 22004 ssh2
+  5. Sep 21 10:00:40 webserver sshd[1005]: Failed password for root from 203.0.113.77 port 22005 ssh2
+  6. 203.0.113.77 - - [21/Sep/2026:10:01:00 +0600] "GET /admin HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  7. 203.0.113.77 - - [21/Sep/2026:10:01:10 +0600] "GET /backup HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  8. 203.0.113.77 - - [21/Sep/2026:10:01:20 +0600] "GET /.env HTTP/1.1" 403 120 "-" "Mozilla/5.0"
+  9. 203.0.113.77 - - [21/Sep/2026:10:01:30 +0600] "GET /config.php HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  10. 203.0.113.77 - - [21/Sep/2026:10:01:40 +0600] "GET /database.sql HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  11. 203.0.113.77 - - [21/Sep/2026:10:01:50 +0600] "GET /wp-admin HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  12. 203.0.113.77 - - [21/Sep/2026:10:02:00 +0600] "GET /phpmyadmin HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  13. 203.0.113.77 - - [21/Sep/2026:10:02:10 +0600] "GET /server-status HTTP/1.1" 403 120 "-" "Mozilla/5.0"
+  14. 203.0.113.77 - - [21/Sep/2026:10:02:20 +0600] "GET /private HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+  15. 203.0.113.77 - - [21/Sep/2026:10:02:30 +0600] "GET /test.php HTTP/1.1" 404 120 "-" "Mozilla/5.0"
+
+
+========== DETECTION SUMMARY ==========
+R1 alerts: 1
+R2 alerts: 0
+R3 alerts: 0
+R4 alerts: 1
+R5 alerts: 1
+R6 alerts: 0
+R7 correlation alerts: 1
+Total R1-R6 alerts: 3
+Total alerts including R7: 4
+
+LogWarden analysis completed.
