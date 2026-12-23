@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 
->>>>>>> 0d1bf078366ae6f805791ce6d3cf5a2bcef1198d
 #include <iostream>
 #include <vector>
 #include "detection.h"
@@ -140,8 +137,4 @@ int main()
     runTest("TEST 4: Two different IPs", test4, 2);
 
     return 0;
-<<<<<<< HEAD
-}
-=======
-}
->>>>>>> 0d1bf078366ae6f805791ce6d3cf5a2bcef1198d
+    }
