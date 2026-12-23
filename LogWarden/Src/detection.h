@@ -34,6 +34,7 @@ vector<Alert> detectSuccessfulLoginAfterFailures(
     int threshold = 5,
     long long windowSeconds = 300,
     long long suppressionSeconds = 300);
+<<<<<<< HEAD
 
 vector<Alert> detectSSHUsernameEnumeration(
     const vector<Event> &events,
@@ -62,5 +63,12 @@ vector<Alert> detectCrossLogCorrelation(
     const vector<Event> &events,
     long long windowSeconds = 300,
     long long suppressionSeconds = 300);
+=======
+>>>>>>> 0d1bf078366ae6f805791ce6d3cf5a2bcef1198d
 
+vector<Alert> detectSSHUsernameEnumeration(
+    const vector<Event> &events,
+    int threshold = 5,
+    long long windowSeconds = 300,
+    long long suppressionSeconds = 300);
 #endif
