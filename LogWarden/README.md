@@ -1,209 +1,294 @@
+
 # LogWarden
+### Offline Command-Line Log-Based Intrusion Detection System
 
-### Offline Command Line-Based Log-Based Intrusion Detection System
+LogWarden is an offline, rule-based Intrusion Detection System (IDS) developed in C++. It analyzes SSH authentication, Web access, and Outbound activity logs to detect suspicious behavior and generate severity-based alerts with supporting evidence.
 
-LogWarden is an offline command-line project for parsing server logs and
-identifying suspicious activity through rule-based detection.
+## 1. Features
 
-> **Status:** Work in progress. This README documents only the features
-> completed or tested so far.
+### Log Parsing
+- Accepts multiple log-file paths through command-line arguments.
+- Reads log files line by line.
+- Recognizes SSH, Web, and Outbound log categories.
+- Converts parsed records into a common `Event` representation.
+- Tracks total lines, successfully parsed events, category counts, and unrecognized lines.
+- Handles multiple log formats, including Apache-style outbound records.
+- Reports unrecognized log entries separately.
 
-## 1. Current Features
+### Intrusion Detection Rules
 
-### Log parsing
+LogWarden implements seven detection rules.
 
--   Accepts multiple log-file paths through command-line arguments.
--   Reads files line by line using `ifstream` and `getline()`.
--   Recognizes three log categories: SSH authentication, web access, and
-    outbound network/application logs.
--   Converts parsed records into a common `Event` representation.
--   Tracks total lines, successfully parsed events, event categories,
-    and unrecognized lines.
--   Displays a preview of parsed events and a parsing summary.
+| Rule | Description | Severity | Detection Condition |
+|---|---|---|---|
+| R1 | SSH Brute Force | HIGH | At least 5 failed SSH logins from the same IP within 300 seconds |
+| R2 | Successful Login After Repeated Failures | CRITICAL | A successful login follows at least 5 failed attempts from the same IP within the configured window |
+| R3 | SSH Username Enumeration | HIGH | At least 5 distinct usernames are attempted from the same IP |
+| R4 | Web Resource Probing | HIGH | At least 10 distinct web paths are requested from the same IP |
+| R5 | Repeated HTTP Errors | HIGH | At least 10 HTTP error responses from the same IP and path |
+| R6 | Suspicious Outbound Activity | HIGH | Large outbound transfer or configured suspicious destination indicators |
+| R7 | Cross-Log Correlation | CRITICAL | Related alerts from different log categories share the same source IP within the correlation window |
 
-### SSH detection rules
+### Additional Detection Features
+- Time-window-based detection.
+- Duplicate-alert suppression.
+- Alert evidence containing relevant events.
+- Cross-log correlation across SSH, Web, and Outbound categories.
+- Rejection of same-category alert pairs during cross-log correlation.
+- Severity-based alert generation.
 
-Two SSH rules have been implemented and tested separately.
+## 2. Processing Workflow
 
-  -----------------------------------------------------------------------
-  Rule              Description       Severity          Current condition
-  ----------------- ----------------- ----------------- -----------------
-  R1                Repeated failed   HIGH              At least 5
-                    SSH login                           failures within
-                    attempts from the                   300 seconds
-                    same IP                             
+1. Accept one or more log-file paths through command-line arguments.
+2. Open the supplied log files.
+3. Read each file line by line.
+4. Parse each line using `parseLogLine()`.
+5. Store successfully parsed records as `Event` objects.
+6. Categorize events as SSH, Web, or Outbound.
+7. Run detection rules R1–R6.
+8. Perform cross-log correlation using R7.
+9. Generate alerts containing rule information, source IP, severity, event counts, and evidence.
+10. Display parsing statistics, security alerts, and unrecognized log warnings.
+11. In evaluation mode, compare detected alerts against ground-truth labels.
 
-  R2                Successful SSH    CRITICAL          A successful
-                    login after                         login follows at
-                    repeated failures                   least 5 failures
-                    from the same IP                    within 300
-                                                        seconds
-  -----------------------------------------------------------------------
+## 3. Detection Testing
 
-R1 also uses a 300-second duplicate-suppression interval. R2 preserves
-evidence containing the failed attempts and the subsequent successful
-login.
+The detection rules were tested using separate test programs and controlled log inputs.
 
-## 2. Current Processing Flow
+### R1 — SSH Brute Force
+- Two different IPs independently reached the threshold: 2 alerts.
+- Five failures outside the configured time window: 0 alerts.
+- Repeated qualifying events during the suppression period: duplicate alert suppression tested.
 
-1.  Receive log-file paths through command-line arguments.
-2.  Open each file.
-3.  Read each file line by line.
-4.  Pass each line to `parseLogLine()`.
-5.  Store successfully parsed records as `Event` objects.
-6.  Count events by log category.
-7.  Display a limited event preview.
-8.  Print the parsing summary.
+### R2 — Successful Login After Repeated Failures
+- Five failed attempts followed by a successful login.
+- Expected result: 1 CRITICAL alert.
+- Same-IP and different-IP scenarios were tested.
+- Events outside the configured time window were tested.
 
-**Important:** R1 and R2 have been tested using separate test programs.
-The current main parsing flow does not yet automatically run these
-detection rules on the parsed event collection.
+### R3 — SSH Username Enumeration
+- Five distinct usernames from the same IP: alert generated.
+- Repeated attempts using the same username: no enumeration alert.
+- Attempts outside the configured time window: no alert.
+- Separate IPs tested independently.
 
-## 3. Detection Rule Tests
+### R4 — Web Resource Probing
+- Ten distinct paths from the same IP: alert generated.
+- Repeated requests to the same path: no distinct-path enumeration alert.
+- Requests outside the configured time window: no alert.
 
-### R1 --- Repeated Failed SSH Logins
+### R5 — Repeated HTTP Errors
+- Tested repeated HTTP error activity against the configured threshold.
+- Detection tested separately from other Web rules.
 
--   Counts SSH authentication failures from the same source IP.
--   Checks whether at least 5 failures occur within a 300-second window.
--   Generates a HIGH-severity alert when the threshold is reached.
--   Suppresses repeated alerts for the same IP during the configured
-    300-second suppression period.
+### R6 — Suspicious Outbound Activity
+- Tested outbound activity against the configured transfer-size threshold.
+- Detection tested separately from SSH and Web rules.
 
-  -----------------------------------------------------------------------
-  Test                    Scenario                Observed result
-  ----------------------- ----------------------- -----------------------
-  A                       Two different IPs       2 alerts
-                          independently reach the 
-                          threshold               
+### R7 — Cross-Log Correlation
+The following scenarios were tested:
+- SSH + Web alerts from the same IP: correlation generated.
+- SSH + Outbound alerts from the same IP: correlation generated.
+- Web + Outbound alerts from the same IP: correlation generated.
+- Same-category alert pairs: rejected.
+- Repeated correlations during the suppression interval: suppressed.
 
-  B                       Five failures are       0 alerts
-                          outside the 300-second  
-                          window                  
-
-  C                       Further qualifying      1 alert
-                          events occur during the 
-                          suppression period      
-  -----------------------------------------------------------------------
-
-### R2 --- Successful Login After Repeated Failures
-
--   Looks for at least 5 failed SSH attempts from the same IP within 300
-    seconds.
--   Checks whether a successful SSH login follows those failures.
--   Generates a CRITICAL-severity alert.
--   Keeps the five failed attempts and successful login as evidence.
-
-Test performed: 5 failed attempts followed by 1 successful login.
-Observed result: 1 CRITICAL alert with 6 evidence events.
+R7 requires different log categories, a matching source IP, and events within the configured correlation window.
 
 ## 4. Parsing Statistics
 
-One parsing run produced this summary:
+A benchmark parsing run using four older input log files produced the following results:
 
-  Metric                          Result
-  ---------------------------- ---------
-  Log files supplied                   4
-  Total lines read               142,256
-  Successfully parsed events     142,234
-  SSH events                         116
-  Web access events              142,090
-  Outbound events                     28
-  Unrecognized lines                   1
-  Events shown in preview             30
+| Metric | Result |
+|---|---:|
+| Log files supplied | 4 |
+| Total lines read | 142,240 |
+| Successfully parsed events | 142,217 |
+| SSH events | 116 |
+| Web events | 142,073 |
+| Outbound events | 28 |
+| Unrecognized lines | 1 |
 
-The three event-category counts add up to 142,234. The difference
-between total lines and parsed events may include blank or skipped
-lines; it should not automatically be described as entirely unrecognized
-records.
+The difference between total lines read and successfully parsed events should not automatically be treated as unrecognized records because empty and comment lines may be skipped.
 
-## 5. Project Structure
+## 5. Training and Evaluation Datasets
 
-The files discussed so far include:
+Separate generated datasets were used for training and evaluation.
 
-``` text
+| Dataset | Total Records |
+|---|---:|
+| Training | 12,000 |
+| Evaluation | 6,000 |
+
+The evaluation dataset contains 88 malicious ground-truth labels.
+
+### Evaluation Parsing Statistics
+
+| Metric | Result |
+|---|---:|
+| Total lines read | 6,000 |
+| Successfully parsed | 6,000 |
+| SSH events | 2,372 |
+| Web events | 2,868 |
+| Outbound events | 760 |
+| Unrecognized lines | 0 |
+
+### Detection Results
+
+| Rule | TP | FP | FN |
+|---|---:|---:|---:|
+| R1 | 24 | 0 | 0 |
+| R2 | 8 | 0 | 0 |
+| R3 | 8 | 0 | 0 |
+| R4 | 16 | 0 | 0 |
+| R5 | 8 | 0 | 0 |
+| R6 | 16 | 0 | 0 |
+| R7 | 8 | 0 | 0 |
+| **Overall** | **88** | **0** | **0** |
+
+### Overall Evaluation Metrics
+
+| Metric | Result |
+|---|---:|
+| Malicious ground-truth labels | 88 |
+| True Positives | 88 |
+| False Positives | 0 |
+| False Negatives | 0 |
+| Precision | 100% |
+| Recall | 100% |
+| F1-score | 100% |
+
+These results apply to the generated evaluation dataset and do not guarantee equivalent accuracy on real-world logs.
+
+## 6. Performance Benchmark
+
+The evaluation run was measured using `/usr/bin/time -v`.
+
+| Metric | Result |
+|---|---:|
+| Evaluation records | 6,000 |
+| Application processing time | 1,044.02 ms |
+| Wall-clock time | 1.08 seconds |
+| User CPU time | 1.03 seconds |
+| System CPU time | 0.02 seconds |
+| Maximum resident memory | 6,536 KB (approximately 6.38 MiB) |
+| Exit status | 0 (Success) |
+
+An earlier benchmark using four older log files recorded approximately 30.75 seconds elapsed time and 110,372 KB maximum resident memory.
+
+These are separate runs with different inputs and execution conditions, so they should not be treated as a direct performance comparison.
+
+## 7. Unrecognized Log Handling
+
+Log records that cannot be parsed are reported separately as unrecognized log warnings.
+
+An older log-file test identified one malformed HTTP record containing an empty request field and HTTP status 400.
+
+Unrecognized log warnings are kept separate from R1–R7 security alerts and are not included in the security detection evaluation metrics.
+
+## 8. Project Structure
+
+```text
 LogWarden/
+├── Logs/
+│   ├── training/
+│   │   ├── training.log
+│   │   └── training_labels.csv
+│   ├── evaluation/
+│   │   ├── evaluation.log
+│   │   └── evaluation_labels.csv
+│   └── Old Logs/
 ├── Src/
 │   ├── Main.cpp
+│   ├── Main_backup.cpp
 │   ├── event.h
 │   ├── parser.cpp
 │   ├── parser.h
 │   ├── time_utils.cpp
 │   ├── time_utils.h
 │   ├── detection.cpp
-│   └── detection.h
-├── Logs/
-│   └── [input log files]
-└── README.md
+│   ├── detection.h
+│   ├── test_detection.cpp
+│   ├── test_r2.cpp
+│   ├── test_r3.cpp
+│   ├── test_r4.cpp
+│   ├── test_r5.cpp
+│   ├── test_r6.cpp
+│   └── test_r7.cpp
+└── Tools/
+    ├── generate_dataset.py
+    └── generate_dataset_backup.py
 ```
 
-The actual repository may contain additional files, including test
-programs. Match directory and filename capitalization to the repository.
+## 9. Build and Run
 
-## 6. Build and Run
+Compile the complete application from the project root:
 
-Compile the parsing program:
-
-``` bash
-g++ Src/parser.cpp Src/Main.cpp -o logwarden
+```bash
+g++ Src/Main.cpp Src/parser.cpp Src/time_utils.cpp Src/detection.cpp -o logwarden
 ```
 
-Run it with the current sample log files:
+### Normal Mode
 
-``` bash
-./logwarden \
-  Logs/LBIDS_combined_access_ssh_outbound.log \
-  Logs/combined_ssh_web_intrusion_log.log \
-  Logs/student-access-SPL1.log \
-  Logs/Synthetic_Log.log
+Run with one log file:
+
+```bash
+./logwarden normal Logs/training/training.log
 ```
 
-Compile and run the R1 test:
+Run with multiple log files:
 
-``` bash
-g++ Src/test_detection.cpp Src/time_utils.cpp Src/detection.cpp -o test_r1
-./test_r1
+```bash
+./logwarden normal "Logs/Old Logs/"*.log
 ```
 
-Compile and run the R2 test:
+### Training Mode
 
-``` bash
-g++ Src/test_r2.cpp Src/time_utils.cpp Src/detection.cpp -o test_r2
-./test_r2
+```bash
+./logwarden training Logs/training/training.log
 ```
 
-These commands assume the source files are located at the paths shown.
-Adjust them if the repository structure differs.
+### Evaluation Mode
 
-## 7. Pending Work
+```bash
+./logwarden evaluation Logs/evaluation/evaluation.log Logs/evaluation/evaluation_labels.csv
+```
 
-The following work is not claimed as completed:
+Evaluation mode currently accepts one evaluation log file and its corresponding labels CSV.
 
--   Integrate R1 and R2 into the main parsing workflow.
--   Run detection automatically on the parsed event collection.
--   Implement and test further rules for web probing, repeated web
-    errors, and unusual outbound connections.
--   Improve handling of malformed, incomplete, duplicate, and
-    out-of-order records.
--   Review timestamp assumptions and edge cases, including year and
-    timezone handling.
--   Expand parser and detection test coverage.
--   Measure processing time and memory usage.
--   Evaluate detection quality using true positives, false positives,
-    and false negatives.
+### Run Individual Detection Tests
 
-## 8. Technologies
+```bash
+for t in test_detection test_r2 test_r3 test_r4 test_r5 test_r6 test_r7
+do
+    echo "========== $t =========="
+    g++ Src/$t.cpp Src/detection.cpp Src/time_utils.cpp -o /tmp/$t &&
+    /tmp/$t
+done
+```
 
--   C++
--   Standard C++ libraries
--   Command-line interface
--   File-based log input
--   Rule-based detection
+## 10. Limitations
 
-## 9. Project Goal
+- Detection is rule-based and depends on configured thresholds.
+- Generated evaluation results do not establish real-world detection accuracy.
+- Unsupported or malformed log formats may be reported as unrecognized.
+- Timestamp parsing depends on supported formats and timezone assumptions.
+- Out-of-order and duplicate records may affect detection behavior.
+- The system is designed for offline processing rather than continuous real-time monitoring.
+- Detection rules may require threshold adjustment for different environments.
 
-LogWarden aims to provide an offline tool that processes server log
-records, identifies suspicious patterns using explicit detection rules,
-and presents alerts with supporting evidence.
+## 11. Technologies
 
-The project is under active development. This README will be updated as
-additional modules are completed and integrated.
+- C++
+- Standard C++ libraries
+- Command-line interface
+- File-based log processing
+- Manual rule-based detection logic
+- Time-window-based event analysis
+
+## 12. Project Goal
+
+LogWarden aims to provide an offline intrusion detection tool that analyzes server logs, detects suspicious patterns across multiple activity categories, and generates meaningful alerts with supporting evidence.
+
+The project demonstrates log parsing, event normalization, rule-based intrusion detection, time-window-based analysis, alert generation, cross-log correlation, and ground-truth-based evaluation using C++.
+

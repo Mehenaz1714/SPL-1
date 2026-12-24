@@ -1,6 +1,0 @@
-Sep 20 10:00:00 server sshd[1001]: Failed password for root from 203.0.113.88 port 5001 ssh2
-Sep 20 10:00:20 server sshd[1002]: Failed password for root from 203.0.113.88 port 5002 ssh2
-Sep 20 10:00:40 server sshd[1003]: Failed password for admin from 203.0.113.88 port 5003 ssh2
-Sep 20 10:01:00 server sshd[1004]: Failed password for test from 203.0.113.88 port 5004 ssh2
-Sep 20 10:01:20 server sshd[1005]: Failed password for user from 203.0.113.88 port 5005 ssh2
-203.0.113.88 - - [20/Sep/2026:10:02:00 +0600] "OUTBOUND GET https://luckybet.example/promo/register HTTP/1.1" 200 650000 "-" "APP-SERVER/1.0" reason="suspicious-destination"

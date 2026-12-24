@@ -58,6 +58,13 @@ vector<Alert> detectSuspiciousOutboundActivity(
     long long largeTransferBytes = 500000,
     long long suppressionSeconds = 300);
 
+// R7 using already generated R1-R6 alerts.
+vector<Alert> detectCrossLogCorrelation(
+    const vector<Alert> &allAlerts,
+    long long windowSeconds = 300,
+    long long suppressionSeconds = 300);
+
+// Backward-compatible R7 function for Event-based tests.
 vector<Alert> detectCrossLogCorrelation(
     const vector<Event> &events,
     long long windowSeconds = 300,
