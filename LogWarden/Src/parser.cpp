@@ -12,10 +12,8 @@ bool parseLogLine(const string &line, Event &event)
     // Ignore empty lines and comments
     if (line.empty() || line[0] == '#')
         return false;
-
-    // =====================================
     // 1. SSH LOG
-    // =====================================
+
     if (line.find("sshd[") != string::npos)
     {
         event.type = SSH;
@@ -118,9 +116,8 @@ bool parseLogLine(const string &line, Event &event)
         return true;
     }
 
-    // =====================================
     // 2. WEB / APACHE-STYLE OUTBOUND LOG
-    // =====================================
+
     size_t bracketStart = line.find('[');
     size_t bracketEnd = line.find(']');
     size_t quoteStart = line.find('"');
@@ -200,10 +197,8 @@ bool parseLogLine(const string &line, Event &event)
 
         return true;
     }
-
-    // =====================================
     // 3. OTHER OUTBOUND LOG FORMAT
-    // =====================================
+
     {
         istringstream input(line);
 
@@ -241,9 +236,8 @@ bool parseLogLine(const string &line, Event &event)
         }
     }
 
-    // =====================================
     // 4. UNRECOGNIZED FORMAT
-    // =====================================
+
     event.type = UNKNOWN;
     return false;
 }
