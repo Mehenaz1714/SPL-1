@@ -200,7 +200,6 @@ LogWarden/
 │   └── Old Logs/
 ├── Src/
 │   ├── Main.cpp
-│   ├── Main_backup.cpp
 │   ├── event.h
 │   ├── parser.cpp
 │   ├── parser.h
